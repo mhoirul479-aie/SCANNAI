@@ -1,0 +1,26 @@
+# Environment variables (biar API key nggak bocor)
+.env
+.env.*
+!.env.example
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environment
+venv/
+.venv/
+env/
+
+# IDE & Editor
+.vscode/
+.idea/
+
+# OS files
+Thumbs.db
+.DS_Store
+
+# Output / log lokal (opsional, hapus tanda # kalau mau di-ignore juga)
+# *.log
+# combined_payloads.json
