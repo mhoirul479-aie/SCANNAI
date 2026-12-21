@@ -280,8 +280,3 @@ python scannai.py --ai-order ollama
     instalasi di atas.
 -   **Output manual saja:** provider mungkin tidak menghasilkan respons
     JSON valid; script akan tetap mengembalikan marker manual.
-
-## Lisensi
-
-Tambahkan informasi lisensi sesuai lisensi yang Anda pilih untuk project
-ini.
