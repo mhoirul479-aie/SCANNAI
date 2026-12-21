@@ -1,0 +1,14 @@
+[
+  {
+    "type": "xss",
+    "value": "SAFE_XSS_MARKER_CUSTOM"
+  },
+  {
+    "type": "sql",
+    "value": "SAFE_SQL_MARKER_CUSTOM"
+  },
+  {
+    "type": "ssti",
+    "value": "SAFE_SSTI_MARKER_CUSTOM"
+  }
+]
