@@ -1,52 +1,45 @@
 # SCANNAI
 
-SCANNAI adalah tool Python yang menggabungkan **safe test markers**
-manual dengan marker tambahan yang dapat dihasilkan oleh AI. Marker
-dibuat sebagai string penanda non-executable untuk membantu pengujian
-scanner pada aplikasi atau lingkungan yang Anda miliki atau telah
-mendapat izin untuk diuji.
+**SCANNAI** adalah tool Python yang menggabungkan *safe test markers* manual dengan marker tambahan yang dapat dihasilkan oleh AI. Marker berupa string penanda **non-executable** untuk membantu pengujian scanner pada aplikasi atau lingkungan yang Anda miliki atau telah mendapat izin untuk diuji.
 
-> **Penggunaan bertanggung jawab:** Gunakan SCANNAI hanya pada sistem
-> milik sendiri atau sistem yang secara eksplisit mengizinkan pengujian.
-> Tool ini berfokus pada marker aman, bukan exploit.
+> **Penggunaan bertanggung jawab:** Gunakan SCANNAI hanya pada sistem milik sendiri atau sistem yang secara eksplisit mengizinkan pengujian. SCANNAI berfokus pada marker aman, bukan exploit.
 
-## Fitur
+## Features
 
--   Marker manual bawaan dan marker yang dapat dibaca dari file JSON.
--   Provider AI opsional: OpenAI, Anthropic Claude, Google Gemini, dan
-    Ollama.
--   Urutan provider dapat diatur melalui CLI.
--   Validasi tipe marker berdasarkan whitelist.
--   Penggabungan marker dan penghapusan duplikasi.
--   Output terminal berwarna.
--   Ekspor hasil ke JSON.
--   AI augmentation hanya berjalan ketika `AUTHORIZED=2` dan opsi
-    `--no-ai` tidak digunakan.
+- Built-in manual markers and custom markers from external JSON files.
+- Optional AI provider support: OpenAI, Anthropic Claude, Google Gemini, and Ollama.
+- Configurable AI provider execution order through CLI.
+- Marker type validation using a whitelist.
+- Marker merging and duplicate removal.
+- Colored terminal output.
+- JSON result export.
+- AI augmentation is enabled only when `AUTHORIZED=2` and `--no-ai` is not specified.
 
-## Persyaratan
+## Requirements
 
--   Python 3.10 atau lebih baru (disarankan).
--   Library provider yang digunakan dan `requests`.
--   API key untuk provider cloud (jika menggunakannya).
--   Ollama berjalan dan model tersedia lokal (jika menggunakan Ollama).
+- Python 3.10 or newer (recommended).
+- Python dependencies for the selected AI providers.
+- `requests`.
+- API keys for cloud providers (if used).
+- A running Ollama service and an available local model (if using Ollama).
 
-## Instalasi
+## Installation
 
-Buka terminal di folder project, kemudian install dependency:
+Open a terminal in the project directory and install the dependencies:
 
-``` powershell
+```powershell
 python -m pip install --upgrade openai anthropic google-genai requests python-dotenv
 ```
 
-## Konfigurasi API key
+Unused provider packages do not need to be installed. The `python-dotenv` package is required when loading configuration from a `.env` file.
 
-Script membaca konfigurasi dari environment variables menggunakan
-`os.environ`. Untuk memakai file `.env`, muat file tersebut dengan
-`python-dotenv`.
+## Configuration
 
-Buat file `.env` di folder yang sama dengan `scannai.py`:
+### Environment Variables
 
-``` dotenv
+Create a `.env` file in the project directory, alongside `scannai.py`:
+
+```dotenv
 OPENAI_API_KEY=
 OPENAI_MODEL=gpt-4o-mini
 
@@ -64,110 +57,126 @@ OLLAMA_URL=http://localhost:11434
 OLLAMA_MODEL=llama3.2
 ```
 
-Isi API key milik Anda untuk provider yang ingin digunakan saja. Jangan
-membagikan API key dan jangan commit `.env` ke GitHub.
+Fill in only the API keys for the providers you intend to use.
 
-### Memuat `.env`
+**Security Notes:**
+- Never share your API keys publicly.
+- Never commit your `.env` file to GitHub.
+- Make sure `.env` is included in your `.gitignore` file.
 
-Tambahkan kode berikut di bagian atas `scannai.py`, setelah import:
+### Loading `.env`
 
-``` python
+The script reads environment variables through `os.environ`. To load variables from `.env`, add the following code to the import section of `scannai.py`:
+
+```python
 from dotenv import load_dotenv
 
 load_dotenv()
 ```
 
-Pastikan `.env` berada di working directory saat script dijalankan.
-Alternatifnya, Anda dapat menetapkan environment variables langsung
-lewat PowerShell (contoh di bagian selanjutnya).
+Ensure that `.env` is located in the working directory when the script is executed. Alternatively, environment variables can be configured directly through PowerShell.
 
-## Cara penggunaan
+> **Important:** `AUTHORIZED=2` is only an internal activation flag in the script. It is not authentication, permission verification, or a strong security mechanism.
 
-### 1. Jalankan marker manual tanpa AI
+## Usage
 
-``` powershell
+### 1. Run Manual Markers Without AI
+
+```powershell
 python scannai.py --no-ai
 ```
 
-Ini menggunakan marker manual bawaan dan tidak mengirim request ke
-provider AI.
+This command uses built-in manual markers and does not send requests to AI providers.
 
-### 2. Aktifkan AI augmentation
+### 2. Enable AI Augmentation
 
-Atur nilai berikut pada `.env`:
+Set the following value in your `.env` file:
 
-``` dotenv
+```dotenv
 AUTHORIZED=2
 ```
 
-Kemudian jalankan:
+Then run:
 
-``` powershell
+```powershell
 python scannai.py
 ```
 
+Example of running the tool against a URL:
 
-``` powershell
-python scannai.py --url http://exaample.com --orde-ai openai
+```powershell
+python scannai.py --url http://example.com --ai-order openai
 ```
 
-Default urutan provider adalah `openai,claude,gemini,ollama`. Script
-mencoba provider secara berurutan dan berhenti ketika salah satu
-provider menghasilkan marker valid. Provider tanpa API key atau yang
-gagal dapat dilewati.
+The default provider order is:
 
-> `AUTHORIZED=2` hanyalah flag aktivasi internal pada script; bukan
-> autentikasi, verifikasi izin, atau mekanisme keamanan yang kuat.
+```text
+openai,claude,gemini,ollama
+```
 
-### 3. Tentukan provider
+The script attempts providers sequentially and stops when a provider generates valid markers. Providers without API keys or providers that fail may be skipped.
 
-Gunakan OpenAI saja:
+### 3. Select AI Providers
 
-``` powershell
+Use OpenAI only:
+
+```powershell
 python scannai.py --ai-order openai
 ```
 
-Coba OpenAI lalu Gemini:
+Try OpenAI followed by Gemini:
 
-``` powershell
+```powershell
 python scannai.py --ai-order openai,gemini
 ```
 
-Claude lalu Ollama:
+Try Claude followed by Ollama:
 
-``` powershell
+```powershell
 python scannai.py --ai-order claude,ollama
 ```
 
-Provider yang didukung: `openai`, `claude`, `gemini`, `ollama`.
+Supported providers:
 
-### 4. Atur jumlah marker dan timeout
+- `openai`
+- `claude`
+- `gemini`
+- `ollama`
 
-Maksimal 5 marker per tipe:
+### 4. Configure Marker Count and Timeout
 
-``` powershell
+Set a maximum of 5 markers per type:
+
+```powershell
 python scannai.py --max 5
 ```
 
-Timeout provider 15 detik:
+Set the provider timeout to 15 seconds:
 
-``` powershell
+```powershell
 python scannai.py --timeout 15
 ```
 
-Gabungkan keduanya:
+Combine both options:
 
-``` powershell
+```powershell
 python scannai.py --max 5 --timeout 15
 ```
 
-Nilai `--max` dan `--timeout` minimal 1.
+The minimum values for `--max` and `--timeout` are `1`.
 
-### 5. Gunakan file marker manual sendiri
+Default values:
 
-Buat file `manual_markers.json`, misalnya:
+| Parameter | Default |
+|---|---:|
+| `--max` | 2 markers |
+| `--timeout` | 6 seconds |
 
-``` json
+### 5. Use Custom Manual Marker JSON
+
+Create a file named `manual_markers.json`:
+
+```json
 [
   {
     "type": "xss",
@@ -182,101 +191,140 @@ Buat file `manual_markers.json`, misalnya:
 ]
 ```
 
-Jalankan tanpa AI:
+Run the script without AI augmentation:
 
-``` powershell
+```powershell
 python scannai.py --manual manual_markers.json --no-ai
 ```
 
-Tipe harus sesuai whitelist di script: `xss`, `sql`, `ssti`, `lfi`,
-`cmd`, `redir`, `reflect`, atau `xss reflect`. Nilai marker harus
-non-kosong dan panjangnya kurang dari 400 karakter. Jika file gagal
-dibaca atau tidak berisi item valid, script menggunakan marker default.
+Marker types must match the whitelist defined in the script:
 
-### 6. Simpan hasil ke JSON
+- `xss`
+- `sql`
+- `ssti`
+- `lfi`
+- `cmd`
+- `redir`
+- `reflect`
+- `xss reflect`
 
-Tanpa AI:
+Marker values must be non-empty and shorter than 400 characters.
 
-``` powershell
+If the JSON file cannot be read or does not contain valid items, the script falls back to the default manual markers.
+
+### 6. Export Results to JSON
+
+Run without AI:
+
+```powershell
 python scannai.py --no-ai --out results.json
 ```
 
-Dengan AI:
+Run with AI augmentation:
 
-``` powershell
+```powershell
 python scannai.py --out results.json
 ```
 
-Output ditampilkan di terminal dan ditulis ke `results.json`.
+When AI augmentation is used, ensure `AUTHORIZED=2` is configured.
 
-## Menggunakan environment variables di PowerShell
+The results are displayed in the terminal and saved to `results.json`.
 
-Jika tidak menggunakan `.env`, set variabel pada terminal yang sedang
-aktif:
+## PowerShell Environment Variables
 
-``` powershell
-$env:OPENAI_API_KEY="API_KEY_ANDA"
+If you do not want to use a `.env` file, configure environment variables directly in the active PowerShell session:
+
+```powershell
+$env:OPENAI_API_KEY="YOUR_API_KEY"
 $env:AUTHORIZED="2"
+
 python scannai.py --ai-order openai
 ```
 
-Variabel dengan `$env:` berlaku untuk sesi PowerShell tersebut.
+Variables defined using `$env:` apply only to the current PowerShell session.
 
-## Ollama (lokal)
+## Ollama (Local AI)
 
-Pastikan Ollama berjalan dan model sudah tersedia. Contoh mengunduh
-model:
+Ensure Ollama is running and the required model is available locally.
 
-``` powershell
+Example of downloading a model:
+
+```powershell
 ollama pull llama3.2
 ```
 
-Konfigurasi:
+Configure the following variables in `.env`:
 
-``` dotenv
+```dotenv
 OLLAMA_URL=http://localhost:11434
 OLLAMA_MODEL=llama3.2
 ```
 
-Lalu jalankan:
+Run SCANNAI using Ollama:
 
-``` powershell
+```powershell
 python scannai.py --ai-order ollama
 ```
 
-## Referensi argumen CLI
+Ensure `AUTHORIZED=2` is configured if required to activate AI augmentation.
 
-  -----------------------------------------------------------------------
-  Argumen                             Deskripsi
-  ----------------------------------- -----------------------------------
-  `--manual PATH`                     Path file JSON marker manual
-                                      (opsional)
+## CLI Arguments
 
-  `--ai-order PROVIDERS`              Urutan provider AI dipisahkan koma
-
-  `--max N`                           Maksimum marker AI per tipe
-                                      (default `2`)
-
-  `--timeout N`                       Timeout tiap provider dalam detik
-                                      (default `6`)
-
-  `--no-ai`                           Menonaktifkan AI augmentation
-
-  `--out PATH`                        Simpan hasil gabungan ke file JSON
-
-  `--force-ai-manual TEXT`            Argumen reserved/opsional: saat ini
-                                      tidak digunakan
-  -----------------------------------------------------------------------
+| Argument | Description |
+|---|---|
+| `--url URL` | Target URL used by the script. |
+| `--manual PATH` | Optional path to a custom manual marker JSON file. |
+| `--ai-order PROVIDERS` | AI provider execution order, separated by commas. |
+| `--max N` | Maximum AI-generated markers per type. Default: `2`. |
+| `--timeout N` | Timeout for each provider in seconds. Default: `6`. |
+| `--no-ai` | Disable AI augmentation. |
+| `--out PATH` | Export combined results to a JSON file. |
+| `--force-ai-manual TEXT` | Reserved optional argument; currently unused. |
 
 ## Troubleshooting
 
--   **Tidak ada marker AI:** periksa API key, nama model, koneksi
-    internet/provider, dan pastikan `AUTHORIZED=2`.
--   **AI tidak aktif:** periksa apakah `.env` sudah dimuat dengan
-    `load_dotenv()` atau environment variable sudah disetel.
--   **Ollama gagal:** pastikan service Ollama berjalan, URL benar, dan
-    model sudah diunduh.
--   **Module not found:** install dependency menggunakan perintah
-    instalasi di atas.
--   **Output manual saja:** provider mungkin tidak menghasilkan respons
-    JSON valid; script akan tetap mengembalikan marker manual.
+### No AI Markers Generated
+
+- Check whether the API key is configured correctly.
+- Verify the configured model name.
+- Check the provider connection.
+- Ensure `AUTHORIZED=2` is set.
+
+### AI Augmentation Is Not Enabled
+
+- Ensure `.env` is loaded using `load_dotenv()`.
+- Verify that the environment variables are correctly configured.
+- Check whether `--no-ai` was specified.
+
+### Ollama Connection Failed
+
+- Ensure the Ollama service is running.
+- Verify the configured URL.
+- Ensure the requested model has been downloaded.
+
+### Module Not Found
+
+Install the required dependencies:
+
+```powershell
+python -m pip install --upgrade openai anthropic google-genai requests python-dotenv
+```
+
+### Only Manual Markers Are Returned
+
+The AI provider may have failed or returned an invalid JSON response. SCANNAI can still return the manual markers.
+
+## Responsible Use
+
+SCANNAI is intended for authorized security testing and scanner validation.
+
+- Use the tool only against systems you own or have explicit permission to test.
+- Do not use the tool for unauthorized scanning.
+- Treat API keys and configuration files as sensitive information.
+- Review the generated markers before using them in a testing environment.
+
+## Disclaimer
+
+SCANNAI is a security testing utility focused on safe, non-executable markers. The `AUTHORIZED` flag is an internal script setting and does not establish authorization to test a target system.
+
+The user is responsible for ensuring that all testing activities comply with applicable laws, policies, and permissions.
