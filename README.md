@@ -1,8 +1,8 @@
 # SCANNAI
 
-**SCANNAI** adalah tool Python yang menggabungkan *safe test markers* manual dengan marker tambahan yang dapat dihasilkan oleh AI. Marker berupa string penanda **non-executable** untuk membantu pengujian scanner pada aplikasi atau lingkungan yang Anda miliki atau telah mendapat izin untuk diuji.
+**SCANNAI** is a Python tool that combines manual safe test markers with additional AI-generated markers. These markers are non-executable indicator strings designed to help test scanners on applications or environments that you own or are authorized to test.
 
-> **Penggunaan bertanggung jawab:** Gunakan SCANNAI hanya pada sistem milik sendiri atau sistem yang secara eksplisit mengizinkan pengujian. SCANNAI berfokus pada marker aman, bukan exploit.
+> **Responsible use:** ​Use SCANNAI only on systems you own or have explicit permission to test. SCANNAI focuses on safe markers, not exploits.
 
 ## Features
 
